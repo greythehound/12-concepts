@@ -16,7 +16,7 @@ browser).
 No build step. Just open the page in a browser:
 
 ```
-open ai-dev-concepts-course.html
+open index.html
 ```
 
 > An internet connection is needed on first load — the two web fonts
@@ -26,7 +26,7 @@ open ai-dev-concepts-course.html
 
 | File | Purpose |
 |------|---------|
-| `ai-dev-concepts-course.html` | All content and markup |
+| `index.html` | All content and markup |
 | `styles.css` | Visual design system (tokens, layout, components, responsive) |
 | `script.js` | Interactivity: scroll progress, section tracking, reveal answers, checklist persistence |
 
