@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 Concepts for the Age of AI Development</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="inner">
+    <div class="brand"><span class="tick">&gt;</span> 12 CONCEPTS · AI-ERA CODE</div>
+    <div class="nowbox"><span class="grp" id="nowGroup">Intro</span><span class="num" id="nowNum">00 / 12</span></div>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+
+<nav class="rail" id="rail" aria-label="Concept navigation"></nav>
+
+<main>
+  <!-- HERO -->
+  <header class="hero wrap">
+    <div class="kick eyebrow">Reading &gt; Writing &nbsp;·&nbsp; a field guide</div>
+    <h1>You don't have to write the code anymore. You still have to <em>understand it.</em></h1>
+    <p class="lede">AI can generate a whole feature in seconds. The skill that matters now is being able to <strong>read, review, and direct</strong> what it hands you — and that runs on a handful of concepts. Here are the <strong>12</strong> to keep sharpening, each mapped to your React / TypeScript / micro-frontend world.</p>
+
+    <div class="shift" role="group" aria-label="How the job shifted">
+      <div class="cell">
+        <div class="lbl">The old loop</div>
+        <div class="then">write code, run it, fix it</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">The new loop</div>
+        <div class="now"><b>plan</b> · <b>read</b> · <b>review</b> · <b>test</b></div>
+      </div>
+    </div>
+
+    <p class="howto">Fundamentals (functions, loops, conditionals, types) are still non-negotiable. What's <em>less</em> important is memorizing every method — you looked those up anyway. What matters: knowing what the code does, why it belongs there, and how it fits.</p>
+    <p class="howto" style="border-color:var(--faint)">How to use this page: read a concept, look at the example, note the <span style="color:var(--danger-ink);font-weight:600">red flag</span>, then answer the <span style="color:var(--accent-ink);font-weight:600">self-check</span> in your own words before revealing. Finish with the review checklist at the end.</p>
+
+    <div class="scrollcue">SCROLL TO BEGIN <span class="arw">↓</span></div>
+  </header>
+
+  <!-- GROUP 1: FLOW -->
+  <section class="group wrap" id="g1">
+    <div class="gnum">GROUP 01 / 04</div>
+    <h2>Flow</h2>
+    <p>The path a program takes — and the path your data takes through it.</p>
+    <div class="line"></div>
+  </section>
+
+  <!-- 01 control flow -->
+  <section class="concept wrap" id="c1" data-num="01" data-group="Flow">
+    <article class="card">
+      <div class="chead"><div class="idx">01</div><div class="tt"><h3>Control flow</h3><p class="def">The <em>order</em> your code runs in — what runs first, what runs next, and what runs only when a condition holds.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">Profile.tsx</span><span class="tag">tsx</span></div>
+<pre><code>function Profile({ userId }: { userId: string }) {
+  const { data: user, isLoading, error } = useUser(userId);
+
+  if (isLoading) return &lt;Spinner /&gt;;      <span class="c">// guard: stop here while loading</span>
+  if (error)     return &lt;ErrorState /&gt;;   <span class="c">// stop here on failure</span>
+  if (!user)     return &lt;NotFound /&gt;;     <span class="c">// narrows the type below</span>
+
+  return &lt;h1&gt;{user.name}&lt;/h1&gt;;            <span class="hl">// only reachable once user exists</span>
+}</code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI writes code that <em>looks</em> clean but the path through it is wrong: it returns too early, skips a validation step, or drops the <code class="inl">catch</code> in the wrong place so the error is silently swallowed. If you can't follow the flow, you can't debug it.</p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">Why does the order of those three <code class="inl">if</code> guards matter — what breaks if <code class="inl">return &lt;h1&gt;{user.name}&lt;/h1&gt;</code> came first?</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>It would run <b>before</b> loading finished, when <code>user</code> is still <code>undefined</code> → instant crash (<code>Cannot read 'name' of undefined</code>). The guards must execute first to stop the function before the line that assumes <code>user</code> exists. That's control flow: <b>order decides what's even reachable.</b></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 02 data flow -->
+  <section class="concept wrap" id="c2" data-num="02" data-group="Flow">
+    <article class="card">
+      <div class="chead"><div class="idx">02</div><div class="tt"><h3>Data flow</h3><p class="def">How data <em>moves</em> through the app — where it starts, where it ends up, and what transforms it on the way.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">subscribe-flow.tsx</span><span class="tag">tsx</span></div>
+<pre><code><span class="c">// 1 · user types → local state</span>
+const [email, setEmail] = useState("");
+
+<span class="c">// 2 · submit → the value leaves the browser</span>
+await fetch("/api/subscribe", {
+  method: "POST",
+  body: JSON.stringify({ email }),
+});
+<span class="c">// 3 · server validates → writes DB → returns JSON</span>
+<span class="c">// 4 · response comes back → update UI state</span>
+setStatus("subscribed");   <span class="hl">// user action → API → DB → JSON → UI</span></code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI generates one feature across many files (component, hook, route, model). If you can trace <em>one value</em> from the user action all the way to the database and back to the screen, the whole feature clicks. If you can't, you're approving code you can't follow.</p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">In an MFE, the shell passes a value into your remote as a prop. Where did it "come from", and can your remote change it so the shell sees the change?</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>It came from the shell (the parent) via props. A child <b>cannot</b> reach up and mutate a parent's state — <b>props flow down</b>. To push a change back up, you call a callback the shell passed in. Data flows down; events flow up.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 03 error flow -->
+  <section class="concept wrap" id="c3" data-num="03" data-group="Flow">
+    <article class="card">
+      <div class="chead"><div class="idx">03</div><div class="tt"><h3>Error flow</h3><p class="def">What happens when something goes <em>wrong</em> — a request fails, a value is missing, a user enters bad data, a query throws.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">getUser.ts</span><span class="tag">ts</span></div>
+<pre><code>try {
+  const res = await fetch(`/api/user/${id}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`); <span class="c">// 200 OK ≠ request ok</span>
+  const user = await res.json();                       <span class="c">// can still throw</span>
+  return user;
+} catch (err) {
+  logError(err);
+  setError("Couldn't load your profile. Try again."); <span class="hl">// a useful message</span>
+}</code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI code works when everything is perfect and falls apart the moment something is unexpected — you'll see this over and over. Ask of every block: <em>where can this fail, what happens if it does, and does the user or developer get a message they can act on?</em></p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q"><code class="inl">const data = await res.json()</code> — name 3 things that can go wrong <em>before</em> you can safely use <code class="inl">data</code>.</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>(1) The request itself can reject — offline / timeout / DNS. (2) <code>res.ok</code> can be <code>false</code> — a 404 or 500 still <em>resolves</em>; <code>.json()</code> won't rescue you. (3) The body may not be valid JSON (an HTML error page), so <code>.json()</code> throws. None are handled unless you check <code>res.ok</code> <b>and</b> wrap it in try/catch.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- GROUP 2: VALUES -->
+  <section class="group wrap" id="g2">
+    <div class="gnum">GROUP 02 / 04</div>
+    <h2>Values</h2>
+    <p>What a piece of code has access to, what it needs, and what it produces.</p>
+    <div class="line"></div>
+  </section>
+
+  <!-- 04 scope -->
+  <section class="concept wrap" id="c4" data-num="04" data-group="Values">
+    <article class="card">
+      <div class="chead"><div class="idx">04</div><div class="tt"><h3>Scope</h3><p class="def">Where a value is <em>available</em>. A variable made inside a function usually can't be seen outside it. A closure "remembers" the variables from where it was defined.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">useCounter.tsx</span><span class="tag">tsx</span></div>
+<pre><code>useEffect(() =&gt; {
+  const id = setInterval(() =&gt; {
+    console.log(count);   <span class="w">// closes over `count` from the FIRST render</span>
+  }, 1000);
+  return () =&gt; clearInterval(id);
+}, []);   <span class="c">// empty deps → effect never re-runs → count is frozen</span></code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI creates a value in one place and uses it where it isn't in scope — or, very common in React, captures a <em>stale</em> value in a closure. Ask: <em>where was this created, where can it be read, and who's allowed to change it?</em></p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">The interval above always logs <code class="inl">0</code>, no matter how high <code class="inl">count</code> climbs. Why — and what does the empty <code class="inl">[]</code> have to do with scope?</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>The effect runs <b>once</b> (empty deps), so the callback closes over <code>count</code> from the first render, where it was <code>0</code>. Later renders create new <code>count</code> values, but this closure still points at the old one. The <code>[]</code> froze the scope. Fix: add <code>count</code> to the deps, or use the functional updater <code>setCount(c =&gt; c + 1)</code>.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 05 input/output -->
+  <section class="concept wrap" id="c5" data-num="05" data-group="Values">
+    <article class="card">
+      <div class="chead"><div class="idx">05</div><div class="tt"><h3>Input &amp; output</h3><p class="def">Most useful code takes something in and gives something back. Functions: args → return. Endpoints: request → response. Components: props → UI.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">api.ts</span><span class="tag">ts</span></div>
+<pre><code><span class="c">// input: a userId (string)   ·   output: a Promise of a User</span>
+async function getUser(id: string): Promise&lt;User&gt; {
+  const res = await fetch(`/api/user/${id}`);
+  return res.json();
+}</code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI can call a function with the wrong arguments, or assume it returns a shape it doesn't. Reading code, ask: <em>what does this need, and what does it produce?</em> In TypeScript the signature answers both — trust it, and check the call sites actually match.</p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">For <code class="inl">getUser</code>, what's the input and output type — and why is the return <code class="inl">Promise&lt;User&gt;</code> and not just <code class="inl">User</code>?</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>Input = <code>id: string</code>; output = <code>Promise&lt;User&gt;</code>. It's a <b>Promise</b> because the work is asynchronous — a network round-trip. The value doesn't exist yet at call time, so you get a promise <em>of</em> it and must <code>await</code> (or <code>.then</code>) to reach the actual <code>User</code>.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 06 state -->
+  <section class="concept wrap" id="c6" data-num="06" data-group="Values">
+    <article class="card">
+      <div class="chead"><div class="idx">06</div><div class="tt"><h3>State</h3><p class="def">Data that <em>changes over time</em> — the logged-in user, a cart, a form input, a loading flag, rows in a DB. Bugs happen when the program thinks state is one thing but it's another.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">Cart.tsx</span><span class="tag">tsx</span></div>
+<pre><code><span class="w">// ✗ derived data copied into its own state → drifts out of sync</span>
+const [items, setItems] = useState&lt;Item[]&gt;([]);
+const [count, setCount] = useState(0);   <span class="c">// must remember to update BOTH</span>
+
+<span class="hl">// ✓ derive it during render → one source of truth</span>
+const [items, setItems] = useState&lt;Item[]&gt;([]);
+const count = items.length;</code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI puts state in the wrong place (too high, too low), duplicates it, or updates one copy and forgets the other. Ask: <em>where does this state live, who can change it, and what should happen when it does?</em></p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">Two components on screen show the same cart total but disagree. Nothing else is broken. What's the most likely state bug?</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>The cart state is <b>duplicated</b> — each component holds its own copy instead of both reading one shared source (lifted state / context / a store). Updating one doesn't touch the other. Fix: a single source of truth that both components read from.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- GROUP 3: STRUCTURE -->
+  <section class="group wrap" id="g3">
+    <div class="gnum">GROUP 03 / 04</div>
+    <h2>Structure</h2>
+    <p>How code is organized — the trio the video calls the most important, because it's where AI most often puts the right thing in the wrong place.</p>
+    <div class="line"></div>
+  </section>
+
+  <!-- 07 abstraction -->
+  <section class="concept wrap" id="c7" data-num="07" data-group="Structure">
+    <article class="card">
+      <div class="chead"><div class="idx">07</div><div class="tt"><h3>Abstraction</h3><p class="def">Hiding complexity behind something simpler to use. From the outside you call one thing; inside, it does five.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">useUser.ts</span><span class="tag">ts</span></div>
+<pre><code><span class="c">// the caller sees one simple thing…</span>
+const { user, isLoading, error } = useUser(id);
+
+<span class="hl">// …it hides fetching, caching, loading + error state, JSON parsing.</span></code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI creates abstractions constantly — helpers, services, hooks, middleware. <em>Good</em> abstraction makes code easier to use and reuse; <em>bad</em> abstraction makes you open five files to understand one thing. Watch for wrappers that hide nothing, or a "helper" used exactly once.</p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q"><code class="inl">useUser(id)</code> hides a lot. Name two things a <em>good</em> abstraction gives you here — and one sign it's a <em>bad</em> one.</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>Good: (1) callers don't repeat fetch / loading / error logic everywhere; (2) you can change <em>how</em> users load in one place. Bad sign: if you constantly have to open <code>useUser</code> to understand what a call site does, or it needs six config flags to do anything, the abstraction is leaking and not earning its keep.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 08 modularity -->
+  <section class="concept wrap" id="c8" data-num="08" data-group="Structure">
+    <article class="card">
+      <div class="chead"><div class="idx">08</div><div class="tt"><h3>Modularity</h3><p class="def">Where each piece <em>lives</em> and what it's responsible for. Instead of one giant file, real projects split into pieces that each have one job.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">feature/</span><span class="tag">directory</span></div>
+<pre><code>feature/
+├─ routes.ts       <span class="c">// handle the request</span>
+├─ service.ts      <span class="c">// business logic / decisions</span>
+├─ model.ts        <span class="c">// talk to the database</span>
+├─ Component.tsx   <span class="c">// render the UI</span>
+└─ format.ts       <span class="hl">// reusable helpers (pure)</span></code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI happily dumps everything into one component, or puts logic in the wrong layer — a database call inside a button's <code class="inl">onClick</code>. Ask: <em>does this piece have one clear job, and is it in the layer that owns that job?</em></p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">You need a <code class="inl">formatPrice(cents)</code> helper used by three components. Which file does it belong in — and why not inside one of the components?</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>A shared util (e.g. <code>format.ts</code>) — it's reusable, <b>pure</b> (no UI, no side effects), and belongs to none of the three components specifically. Putting it inside one couples the other two to that component and invites copy-paste duplication.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 09 architecture -->
+  <section class="concept wrap" id="c9" data-num="09" data-group="Structure">
+    <article class="card">
+      <div class="chead"><div class="idx">09</div><div class="tt"><h3>Architecture</h3><p class="def">The overall <em>shape</em> — where the frontend lives, where the backend lives, the database, how they talk, which files own what. You don't need to be an architect; you need the map.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">the map (your stack)</span><span class="tag">schematic</span></div>
+<pre><code>┌──────────────────────────────┐
+│  Shell  (Module Federation)  │   loads remotes at runtime,
+└──────────────┬───────────────┘   on demand, per route
+               ▼
+┌──────────────────────────────┐   fetch      ┌───────┐   ┌────┐
+│  Growth MFE  (React remote)  │ ───────────▶ │  API  │ ─▶│ DB │
+└──────────────────────────────┘   &lt;── JSON ── └───────┘   └────┘</code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI can solve the immediate problem but drop the logic in the wrong place, or duplicate something that already exists — it doesn't hold the long-term shape of your project, no matter how much context you give it. Knowing the map lets you say "this belongs in the shell, not the remote."</p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">You're asked to add an "export CSV" button that pulls data. Frontend, backend, or both — and how does knowing the architecture change your <em>prompt</em> to the AI?</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>Both — a UI control (frontend) plus an endpoint that produces the CSV (backend), probably a query (DB). Knowing the map means you prompt precisely — "add a <code>GET /api/export</code> handler in the service layer, and a button in the toolbar component that calls it" — instead of "add CSV export" and hoping it lands somewhere sane.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- vibe vs agentic -->
+    <div class="vibe">
+      <div class="vhead"><div class="eyebrow">The payoff of the structure trio</div><h3>Agentic coding vs. vibe coding</h3></div>
+      <div class="grid">
+        <div class="col bad">
+          <div class="tag">▲ Vibe coding</div>
+          <p><span class="say">"Build this feature."</span> Accept whatever comes back. Hope it works and didn't quietly wreck something else.</p>
+        </div>
+        <div class="col good">
+          <div class="tag">✓ Agentic coding</div>
+          <p><span class="say">"This logic belongs in a service, not a component."</span> &nbsp;<span class="say">"This helper is unnecessary — we already have one."</span> Abstraction, modularity &amp; architecture are exactly what let you make those calls. That judgment <em>is</em> the skill now.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GROUP 4: RUNTIME -->
+  <section class="group wrap" id="g4">
+    <div class="gnum">GROUP 04 / 04</div>
+    <h2>Runtime</h2>
+    <p>What actually happens while the program is running — including the messy parts AI tends to skip.</p>
+    <div class="line"></div>
+  </section>
+
+  <!-- 10 side effects -->
+  <section class="concept wrap" id="c10" data-num="10" data-group="Runtime">
+    <article class="card">
+      <div class="chead"><div class="idx">10</div><div class="tt"><h3>Side effects</h3><p class="def">Code that changes something <em>outside itself</em> — writes a DB, a file, sends an email, updates state, fires analytics. Code that only takes input and returns output is a <em>pure function</em>.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">cart.ts</span><span class="tag">ts</span></div>
+<pre><code><span class="hl">// pure: same input → same output, changes nothing outside</span>
+const total = (items: Item[]) =&gt; items.reduce((s, i) =&gt; s + i.price, 0);
+
+<span class="w">// side effect: reaches out and changes the world</span>
+useEffect(() =&gt; { analytics.track("viewed_cart"); }, []);</code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>Side effects are where a lot of bugs live — the function isn't just returning a value, it's changing the world around it. AI often <em>mixes</em> pure logic and side effects in one function. Ask: <em>is this calculating a value, or changing something somewhere else I need to know about?</em></p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">Which is pure — <code class="inl">total(items)</code> or the <code class="inl">useEffect</code>? And why does purity make one far easier to test?</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden><code>total</code> is pure. You can test it with just inputs and outputs — no DB, no mocks, no setup — because it depends only on its arguments and changes nothing. The <code>useEffect</code> has a side effect (<code>analytics.track</code>), so testing it means intercepting or mocking that outside call.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 11 request/response -->
+  <section class="concept wrap" id="c11" data-num="11" data-group="Runtime">
+    <article class="card">
+      <div class="chead"><div class="idx">11</div><div class="tt"><h3>Request–response cycle</h3><p class="def">The web's core loop: click → browser sends a <em>request</em> → server runs code, maybe hits a DB → sends a <em>response</em> back. Express, Laravel, Django, Rails differ in syntax but solve the same shape.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">server.ts</span><span class="tag">ts</span></div>
+<pre><code><span class="c">// request in ─────────────▶ do work ─────────▶ response out</span>
+app.get("/api/user/:id", async (req, res) =&gt; {
+  const user = await db.findUser(req.params.id);   <span class="c">// req = what came in</span>
+  if (!user) return res.status(404).json({ error: "Not found" });
+  res.status(200).json(user);                        <span class="hl">// res = what goes back</span>
+});</code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>If you don't hold this cycle in your head, framework code looks like magic. Once you do, every framework is just "receive a request, do work, return a response." Know your methods (GET/POST/PUT/DELETE) and status codes — <code class="inl">2xx</code> ok, <code class="inl">4xx</code> the caller messed up, <code class="inl">5xx</code> the server messed up.</p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">A button click shows nothing new on screen. Walk the request–response cycle and name three points where it could have broken.</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>(1) The request never left — handler not wired to the click, or a bad URL. (2) The server errored or returned a non-<code>2xx</code> — check the status code. (3) The response came back but the UI never used it to update state, so nothing re-renders. Naming the stage localizes the bug fast.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 12 concurrency -->
+  <section class="concept wrap" id="c12" data-num="12" data-group="Runtime">
+    <article class="card">
+      <div class="chead"><div class="idx">12</div><div class="tt"><h3>Concurrency</h3><p class="def">Multiple things happening in the same window of time — several requests in flight, users editing at once, background jobs. Works once, then breaks when two things happen at nearly the same moment.</p></div></div>
+      <div class="cbody">
+        <div class="code">
+          <div class="codebar"><span class="dots"><i></i><i></i><i></i></span><span class="fname">Search.tsx</span><span class="tag">tsx</span></div>
+<pre><code><span class="c">// type-ahead search: responses can arrive OUT OF ORDER</span>
+useEffect(() =&gt; {
+  const controller = new AbortController();
+  fetch(`/api/search?q=${q}`, { signal: controller.signal })
+    .then(r =&gt; r.json())
+    .then(setResults);
+  return () =&gt; controller.abort();   <span class="hl">// cancel the previous request</span>
+}, [q]);</code></pre>
+        </div>
+        <div class="flag"><div class="lbl"><span class="mk">▲</span> AI red flag</div><p>AI handles the simple, single case; it breaks when timing gets messy. You don't need to be a concurrency expert — just know software doesn't always run in one neat line, and ask "what if two of these happen at once?"</p></div>
+        <div class="check">
+          <div class="lbl">Self-check</div>
+          <p class="q">Without the <code class="inl">AbortController</code>, a fast typist searches "react" but sees results for "reac". What happened, and why does aborting fix it?</p>
+          <button class="reveal" aria-expanded="false"><span class="chev">▸</span> Reveal answer</button>
+          <div class="answer" hidden>A <b>race condition</b> — the request for "reac" resolved <em>after</em> the request for "react", so its stale results overwrote the newer ones. Aborting the previous request on each keystroke (the cleanup) means only the latest query's response can ever land in state.</div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- PAYLOAD: review checklist -->
+  <section class="payload wrap" id="checklist">
+    <div class="head">
+      <div class="eyebrow" style="color:var(--accent-ink)">The takeaway you keep</div>
+      <h2>Run this pass over any AI-generated diff</h2>
+      <p class="sub">One question per concept. You won't master all twelve overnight — nobody does. But asking these turns "hope it works" into "I checked." Tick them off as you review; your progress is saved on this device.</p>
+    </div>
+    <div class="checklist" id="clist">
+      <div class="clbar"><span>review-pass.md</span><span class="count" id="clCount">0 / 12</span></div>
+      <!-- items injected by JS from data below, with graceful static fallback -->
+      <button class="ci" data-i="1"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">01</span><span class="q"><b>Control flow —</b> Can I trace the path? Does anything return too early or skip a step?</span></button>
+      <button class="ci" data-i="2"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">02</span><span class="q"><b>Data flow —</b> Can I follow this value from where it starts to the screen and back?</span></button>
+      <button class="ci" data-i="3"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">03</span><span class="q"><b>Error flow —</b> Where can this fail, and does someone get a message they can act on?</span></button>
+      <button class="ci" data-i="4"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">04</span><span class="q"><b>Scope —</b> Where was this created, who can read it, and is any closure stale?</span></button>
+      <button class="ci" data-i="5"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">05</span><span class="q"><b>Input/output —</b> What does this need and produce? Do the types match the call sites?</span></button>
+      <button class="ci" data-i="6"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">06</span><span class="q"><b>State —</b> Where does this live, is it duplicated, does everything that should update actually update?</span></button>
+      <button class="ci" data-i="7"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">07</span><span class="q"><b>Abstraction —</b> Is this hiding real complexity, or a wrapper that hides nothing?</span></button>
+      <button class="ci" data-i="8"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">08</span><span class="q"><b>Modularity —</b> Does each piece have one job, and is it in the right layer?</span></button>
+      <button class="ci" data-i="9"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">09</span><span class="q"><b>Architecture —</b> Is this in the right place, or does something like it already exist?</span></button>
+      <button class="ci" data-i="10"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">10</span><span class="q"><b>Side effects —</b> Is this calculating, or changing the world? Are the two tangled?</span></button>
+      <button class="ci" data-i="11"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">11</span><span class="q"><b>Request–response —</b> What's the request, the response, and the status code?</span></button>
+      <button class="ci" data-i="12"><span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="n">12</span><span class="q"><b>Concurrency —</b> What if two of these happen at once?</span></button>
+    </div>
+  </section>
+
+  <footer class="wrap">
+    <div class="src">SOURCE</div>
+    Based on Traversy Media — <a href="https://www.youtube.com/watch?v=IJ-FAcYq_08" target="_blank" rel="noopener">"12 Important Concepts In the Age of AI Software Development"</a> (14 min).
+    Concepts, grouping and the vibe-vs-agentic framing are from the video; the React / TypeScript / micro-frontend code examples and self-checks were added to map each concept onto your day-to-day stack.
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

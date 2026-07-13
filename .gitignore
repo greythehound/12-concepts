@@ -1,0 +1,16 @@
+# --- Impeccable design skill -------------------------------------------------
+# Vendored per-tool by `npx impeccable install`; it's tooling, not project
+# source, so we don't track it. Reinstall anytime with: npx impeccable install
+.impeccable/
+**/skills/impeccable/
+
+# Empty AI-tool config dirs left behind by the ignores above are untracked
+# automatically (git doesn't track empty directories).
+
+# --- OS / editor cruft -------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.log
+
+# --- Node (in case tooling is added later) -----------------------------------
+node_modules/
